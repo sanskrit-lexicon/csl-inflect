@@ -136,16 +136,16 @@ function process1_word($word) {
 function process_word($key,$table) {
  $dal = new Dal("None","$table");
 
-$sql = "select * from `$table` where `key`=\"$key\"";
-$ansarr = $dal->get($sql);
+$sql = "select * from `$table` where `key`=?";
+$ansarr = $dal->get($sql,array($key));
 
 $dal->close();
 return $ansarr;
 }
 function process_form($model,$stem,$table) {
  $dal = new Dal("None","$table");
-$sql = "select * from `$table` where `stem`=\"$stem\" and `model`=\"$model\"";
-$ansarr = $dal->get($sql);
+$sql = "select * from `$table` where `stem`=? and `model`=?";
+$ansarr = $dal->get($sql,array($stem,$model));
 
 return $ansarr;  // 11-18-2019
 if (0 < count($ansarr)) {
@@ -222,7 +222,7 @@ global $filter0,$filterin0,$filterin,$word_slp1;
     $mwkey1 = transcoder_processString($mwkey1_slp,"slp1",$filterin);
     $mwurl = getMonierKey1url($mwkey1,$transLit,$filter);
     $aid = 	"<a class='idinfo' " . 
-	"onclick=\"id_info('" . $mwurl . "');\">$mwkey1</a>";
+	"onclick=\"id_info('" . $mwurl . "');\">" . htmlspecialchars($mwkey1, ENT_QUOTES) . "</a>";
 
     $ans2 = "<a href=\"$lb" . "model_" . "$n\">" .
 	$x . "</a> " . $model .
@@ -320,8 +320,8 @@ function getMonierKey1($lnum){
  $ans = $lnums[$lnum];
  if ($ans){return $ans;}
  $dal = new Dal('mw','mw');
- $sql = "select `key` from `mw` where `lnum`=\"$lnum\"";
- $ansarr = $dal->get($sql);
+ $sql = "select `key` from `mw` where `lnum`=?";
+ $ansarr = $dal->get($sql,array($lnum));
  $dal->close();
  if (count($ansarr) == 0) {
   return "$lnum ?";
@@ -360,15 +360,16 @@ function getMonierKey1url($key1,$transLit,$filter) {
  } else {
     $baseurl = $cologneurl;
  }
- $ans = "$baseurl?key=$key1&filter=$filter&translit=$transLit";
+ $ans = "$baseurl?key=" . rawurlencode($key1) . "&filter=" . rawurlencode($filter) .
+  "&translit=" . rawurlencode($transLit);
     return $ans;
 }
 
 function getModelurl($model) {
  $model = adjust_noun_model($model);
- $sql = "select `ref` from `lgmodel` WHERE `model`=\"$model\" ";
+ $sql = "select `ref` from `lgmodel` WHERE `model`=?";
  $dal = new Dal("None","lgmodel");
- $ansarr = $dal->get($sql);
+ $ansarr = $dal->get($sql,array($model));
  $ans="";
  
  if (count($ansarr) > 0) {
@@ -404,6 +405,9 @@ function getParameters_orig() {
  $filterin = $_GET['transLit']; 
  if(!$filterin) {$filterin = $_GET['translit']; }
  if (! $filterin) {$filterin = 'SLP2SLP';};
+ // These names go into links, so only letters and digits are accepted.
+ if (!is_string($filter) || !preg_match('/^[A-Za-z0-9]+$/D',$filter)) {$filter = 'SLP2SLP';}
+ if (!is_string($filterin) || !preg_match('/^[A-Za-z0-9]+$/D',$filterin)) {$filterin = 'SLP2SLP';}
  return array($filter,$filterin);
 }
 function preprocess_unicode_input($x,$filterin) {

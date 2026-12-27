@@ -103,13 +103,16 @@ class Dal {
 */
   return $ansarr; 
  }
- public function get_xml($sql) {
+ public function get_xml($sql,$params=array()) {
   $ansarr = array();
   if (!$this->file_db_xml) {
    dbgprint($this->dbg, "file_db_xml is null. sqlitefile={$this->sqlitefile}\n");
    return $ansarr;
   }
-  $result = $this->file_db_xml->query($sql);
+  $result = $this->file_db_xml->prepare($sql);
+  if (($result == false) || (!$result->execute($params))) {
+   return $ansarr;
+  }
   foreach($result as $m) {
    $rec = array($m['key'],$m['lnum'],$m['data']);
    $ansarr[]=$rec;
@@ -118,15 +121,14 @@ class Dal {
  }
  public function get1($key) {
   // Returns associative array for the records in dictionary with this key
-  $sql = "select * from {$this->dict} where key='$key' order by lnum";
-  #echo "<p>DAL get1: sql=$sql</p>\n";
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where key=? order by lnum";
+  return $this->get($sql,array($key));
  }
  public function get1_xml($key) {
   // Returns associative array for the records in dictionary with this key
-  $sql = "select * from {$this->dict} where key='$key' order by lnum";
+  $sql = "select * from {$this->dict} where key=? order by lnum";
   dbgprint($this->dbg, "get1_xml, sql=$sql\n");
-  return $this->get_xml($sql);
+  return $this->get_xml($sql,array($key));
  }
  public function get1_basic($key) {
   /*
@@ -169,16 +171,16 @@ class Dal {
  }
  public function get3($key) {
   // returns an array of records, which start like $key
-  $sql = "select * from {$this->dict} where key LIKE '$key%' order by lnum";
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where key LIKE ? order by lnum";
+  return $this->get($sql,array($key . "%"));
  }
  public function get3a($key,$max) {
   // returns an array of records, which start like $key
   // Setting a pragma must for case_sensitive
   $pragma="PRAGMA case_sensitive_like=true;";
   $this->file_db->query($pragma);
-  $sql = " select * from {$this->dict} where key LIKE '$key%' order by lnum LIMIT $max";
-  return $this->get($sql);
+  $sql = " select * from {$this->dict} where key LIKE ? order by lnum LIMIT " . intval($max);
+  return $this->get($sql,array($key . "%"));
  }
  public function get4a($lnum0,$max) {
   //  Used in listhier
@@ -186,7 +188,7 @@ class Dal {
   // To guard against this, we round lnum0 to 3 decimal places.
   //  [This is consistent with the schema definition]
   $lnum0 = round($lnum0,3);
-  $sql = "select * from {$this->dict} where (lnum < '$lnum0') order by lnum DESC LIMIT $max";
+  $sql = "select * from {$this->dict} where (lnum < '$lnum0') order by lnum DESC LIMIT " . intval($max);
   return $this->get($sql);
  }
  public function get4b($lnum0,$max) {
@@ -195,7 +197,7 @@ class Dal {
   // To guard against this, we round lnum0 to 3 decimal places.
   //  [This is consistent with the schema definition]
   $lnum0 = round($lnum0,3);
-  $sql = "select * from {$this->dict} where ('$lnum0' < lnum) order by lnum LIMIT $max";
+  $sql = "select * from {$this->dict} where ('$lnum0' < lnum) order by lnum LIMIT " . intval($max);
   return $this->get($sql);
  }
  /* Alternate test version for mw
@@ -406,9 +408,13 @@ public function getgeneral($key,$table) {
    return array();
   }
 #$sql = "select * from $table where id='$key'";
-$sql = "select * from $table where {$this->tabid}='$key'";
-$result = $this->file_db->query($sql);
+// $table and $this->tabid are names set in the code, not user input.
+$sql = "select * from $table where {$this->tabid}=?";
 $ansarr = array();
+$result = $this->file_db->prepare($sql);
+if (($result == false) || (!$result->execute(array($key)))) {
+ return $ansarr;
+}
 foreach($result as $m) {
  $ansarr[] = $m;
 }

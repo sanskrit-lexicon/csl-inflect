@@ -36,7 +36,7 @@ error_reporting( error_reporting() & ~E_NOTICE );
 global $inithash;
  $init=$inithash['word'];
  echo '<input type="text" name="key" size="20" id="key" ';
- echo "value=\"$init\"";
+ echo 'value="' . htmlspecialchars($init, ENT_QUOTES) . '"';
  echo ' onkeypress="return queryInputChar(event);" />' . "\n";
 ?>
 

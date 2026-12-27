@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- `web/main.js`: the answer of `getWord.php` goes through `safeHtml()` before it is put into the
+  page; only the two known click handlers are kept (#35).
+- `web/getWord.php`, `web/dal.php`: database lookups use bound values. The filter names are checked
+  and link values are URL-encoded.
+
 ### Added
 - Open Graph / Twitter-card meta on the lookup page (H7901): vendored byte-identical
   `web/og_meta.php` (canonical csl-websanlexicon copy) emits og:title / og:description /

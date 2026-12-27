@@ -73,14 +73,15 @@ class Dal {
    $this->file_db_xml = null;  
   }
  }
- public function get($sql) {
+ // $params: values for the '?' marks in $sql. Never put user input into $sql.
+ public function get($sql,$params=array()) {
   $ansarr = array();
   if (!$this->file_db) {
    if (True) {echo "file_db is null\n"; echo $this->sqlitefile."<br/>\n";}
    return $ansarr;
   }
-  $result = $this->file_db->query($sql);
-  if ($result == false) {
+  $result = $this->file_db->prepare($sql);
+  if (($result == false) || (!$result->execute($params))) {
    return $ansarr;
   }
   while($res = $result->fetch(PDO::FETCH_BOTH)){

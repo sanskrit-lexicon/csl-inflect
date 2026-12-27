@@ -166,8 +166,8 @@ class Dal {
   // returns an array of records, one for each L-value in the range
   // $L1 <= $L <= $L2
   // each record is an array with three elements: key,lnum,data
-  $sql="select * from {$this->dict} where  $L1 <= lnum and lnum <= $L2  order by lnum"; 
-  return $this->get($sql);
+  $sql="select * from {$this->dict} where ? <= lnum and lnum <= ? order by lnum"; 
+  return $this->get($sql,array(floatval($L1),floatval($L2)));
  }
  public function get3($key) {
   // returns an array of records, which start like $key
@@ -188,8 +188,8 @@ class Dal {
   // To guard against this, we round lnum0 to 3 decimal places.
   //  [This is consistent with the schema definition]
   $lnum0 = round($lnum0,3);
-  $sql = "select * from {$this->dict} where (lnum < '$lnum0') order by lnum DESC LIMIT " . intval($max);
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where (lnum < ?) order by lnum DESC LIMIT " . intval($max);
+  return $this->get($sql,array($lnum0));
  }
  public function get4b($lnum0,$max) {
   //  Used in listhier
@@ -197,8 +197,8 @@ class Dal {
   // To guard against this, we round lnum0 to 3 decimal places.
   //  [This is consistent with the schema definition]
   $lnum0 = round($lnum0,3);
-  $sql = "select * from {$this->dict} where ('$lnum0' < lnum) order by lnum LIMIT " . intval($max);
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where (? < lnum) order by lnum LIMIT " . intval($max);
+  return $this->get($sql,array($lnum0));
  }
  /* Alternate test version for mw
    Jul 19, 2015

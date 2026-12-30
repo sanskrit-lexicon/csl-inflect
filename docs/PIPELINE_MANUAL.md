@@ -1,6 +1,6 @@
 # csl-inflect Pipeline Manual
 
-_Created: 11-07-2026 · Last updated: 11-07-2026_
+_Created: 11-07-2026 · Last updated: 30-12-2026_
 
 The operator manual for csl-inflect: rebuilding the declension and
 conjugation tables from their MW/Huet inputs, loading the five SQLite
@@ -235,7 +235,7 @@ copy of this same layout — `web/` and `sqlite/db/` must travel together.
 
 | Symptom | Cause | Cure |
 |---|---|---|
-| `huetdata/redo.sh` prints `Unknown htense=ben` (and for `prf`) | Real defect in [redo_one.sh](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/huetdata/redo_one.sh): the line `elif [ $htense == "ben" ] [ $htense == "prf" ]` is missing its `\|\|`, so the test errors out and both tenses fall through to the `else` | Fix the script (add `\|\|`); until then run those tenses by editing the branch — the committed `extract/`/`mapextract/` ben/prf files predate the bug's visibility |
+| `redo_one.sh` reports `unexpected operator` and only `prs` runs | Older copies used Bash's `==` in `[ ]` tests, which dash rejects | Update [redo_one.sh](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/huetdata/redo_one.sh) and rerun `sh redo.sh` from `huetdata/`. Check all eight tenses (§3.1). |
 | `redo_one.sh` fails with "can't open download/SL_morph.xml" | Huet data never downloaded (not committed) | §3.1 / [download/readme.md](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/huetdata/download/readme.md) |
 | Web app renders but every lookup returns nothing | `sqlite/db/*.sqlite` missing (fresh clone) — dal.php's `../sqlite/db` path finds no files | Run `cd sqlite && sh redo.sh` (needs both calc_tables.txt built first), or copy the DBs from a deployment |
 | A `select count(*)` printed during `sqlite/redo.sh` is 0 or tiny | The upstream `calc_tables.txt` is missing/truncated — the `.import` silently loads whatever is there | Rebuild the owning chain (§3.2 / §3.3) and re-run the loader |
@@ -277,9 +277,9 @@ copy of this same layout — `web/` and `sqlite/db/` must travel together.
   coupling to the pipeline is the `../sqlite/db` path in
   [web/dal.php](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/web/dal.php).
 - **Observed defects (found 11-07-2026 while writing this manual):**
-  1. the `ben`/`prf` branch bug in `huetdata/redo_one.sh` (§5, row 1) —
-     a full `huetdata/redo.sh` run silently skips two of eight tenses
-     (no `set -e`, so the loop continues);
+  1. the missing operator between the `ben` and `prf` tests was fixed in
+     [#32](https://github.com/sanskrit-lexicon/csl-inflect/pull/32).
+     The tests now also use portable `=` for string equality (§5, row 1).
   2. vestigial `smfile=` variables in `sqlite/lgtab1/redo_lgtab1.sh` and
      `sqlite/vlgtab1/redo_vlgtab1.sh` pointing at a nonexistent `outputs/`
      tree (§5, last row);

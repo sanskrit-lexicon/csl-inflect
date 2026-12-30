@@ -1,6 +1,6 @@
 # PIPELINE_MANUAL.md — metadoc
 
-_Created: 11-07-2026 · Last updated: 11-07-2026_
+_Created: 11-07-2026 · Last updated: 30-12-2026_
 
 Companion record for
 [docs/PIPELINE_MANUAL.md](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/docs/PIPELINE_MANUAL.md).
@@ -33,7 +33,7 @@ invented; the three §7 defects were observed in the committed scripts.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Fix the `ben`/`prf` missing-`\|\|` bug in [huetdata/redo_one.sh](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/huetdata/redo_one.sh) (two of eight tenses silently skipped by a full run) | open |
+| 1 | Fix the `ben`/`prf` missing-`\|\|` bug in [huetdata/redo_one.sh](https://github.com/sanskrit-lexicon/csl-inflect/blob/main/huetdata/redo_one.sh) (two of eight tenses silently skipped by a full run) | fixed in [#32](https://github.com/sanskrit-lexicon/csl-inflect/pull/32) |
 | 2 | Add `set -e` (or explicit exit-code checks) to the `redo.sh` chain — today a failed stage scrolls past and the run "succeeds" | open |
 | 3 | Delete the vestigial `smfile=` lines in `sqlite/lgtab1/redo_lgtab1.sh` + `sqlite/vlgtab1/redo_vlgtab1.sh` | open |
 | 4 | Unify the `cnd/con` and `pef/pft` tense-code spellings (or document the mapping in code) | open |
@@ -68,10 +68,8 @@ should reproduce a working `web/` deployment without reading source.
   (§6 glossary, §7 invariants); the manual's own §5 table lists this as a
   recurring failure mode ("Hand-edited a `calc_models_*.txt` and the edit
   vanished").
-- Running `huetdata/redo.sh` and trusting a clean exit as proof all eight
-  tenses processed — the documented `ben`/`prf` missing-`||` bug (§5, §7
-  item 1, backlog item 1) lets two tenses silently fall through with no
-  `set -e` to stop the run.
+- Assuming a clean exit from `huetdata/redo.sh` means all eight tenses
+  ran. The driver still continues after a failed step (backlog item 2).
 - Using this manual as a substitute for the Cologne dictionary
   text-correction workflow — §7 is explicit that dictionary *text*
   corrections do not belong in this repo at all and route through
@@ -111,6 +109,7 @@ superseding document or retirement evidence found in the repo.
 |---|---|---|
 | 11-07-2026 | Initial version (H507) | Fable 5 (`claude-fable-5`) |
 | 11-07-2026 | template v2 backfill (H663) | Sonnet 5 (`claude-sonnet-5`) |
+| 30-12-2026 | Update the Huet shell troubleshooting entry and record the fix in #32 | Linyuqiao with OpenAI Codex |
 
 ---
 
